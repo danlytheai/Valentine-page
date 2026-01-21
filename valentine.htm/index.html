@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Be My Valentine?</title>
+<style>
+:root {
+  --bg1: #ff4d6d;
+  --bg2: #ff8fa3;
+  --card: rgba(0,0,0,0.35);
+  --yes: #ffccd5;
+  --yesText: #590d22;
+  --no: #590d22;
+}
+
+* { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  overflow:hidden;
+  text-align:center;
+  position:relative;
+}
+
+.card {
+  background: var(--card);
+  padding: 30px 20px 20px;
+  border-radius: 22px;
+  max-width: 90%;
+  width: 400px;
+  backdrop-filter: blur(6px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  z-index: 10;
+  position: relative;
+}
+
+h2 { font-size:1.7rem; margin-bottom:15px; }
+
+.countdown { font-weight:600; margin-bottom:15px; font-size:1rem; }
+
+.buttons {
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-bottom:15px;
+  width:100%;
+}
+
+button {
+  font-size:1rem;
+  padding:12px 24px;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  transition: transform 0.15s ease, background 0.2s ease, left 0.15s ease, top 0.15s ease;
+  position:relative;
+}
+
+.yes { background: var(--yes); color: var(--yesText); }
+.yes:hover { transform:scale(1.08); background:#fff; }
+
+.no { background: var(--no); color:white; position:relative; }
+
+#letter {
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform: translate(-50%, -50%);
+  max-width: 90%;
+  width: 350px;
+  background: rgba(0,0,0,0.95);
+  padding: 30px 35px;
+  border-radius: 18px;
+  line-height:1.6;
+  opacity:0;
+  transition:opacity 2s ease;
+  z-index:100;
+  color:#fff;
+  text-align:left;
+  box-shadow:0 0 20px rgba(0,0,0,0.6);
+}
+
+.heart, .petal {
+  position:absolute;
+  bottom:-20px;
+  font-size:20px;
+  animation: float 6s linear infinite;
+  opacity:0.9;
+  pointer-events:none;
+  z-index:200; /* float above card */
+}
+
+.petal { font-size:28px; opacity:1; animation-duration:6s; text-shadow: 0 0 5px #fff; }
+
+@keyframes float {
+  0% { transform: translateY(0) scale(1); opacity:0.9; }
+  100% { transform: translateY(-120vh) scale(1.4); opacity:0; }
+}
+
+#tapPrompt {
+  position:fixed;
+  top:0; left:0; width:100%; height:100%;
+  background: rgba(0,0,0,0.65);
+  color:#fff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:1.5rem;
+  text-align:center;
+  padding:20px;
+  z-index:999;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="countdown" id="countdown"></div>
+  <h2>Will you be my Valentine?</h2>
+
+  <div class="buttons">
+    <button class="yes" onclick="sayYes()">Yes 💖</button>
+    <button class="no" id="noBtn">No 🙈</button>
+  </div>
+
+  <div id="letter">
+    <h3 style="text-align:center; margin-top:0">A Letter for You 🌸</h3>
+    <p>Hey my love,</p>
+    <p>I know it’s been difficult and hard, but everything is going to be okay. I love you so much and I care about you. Please trust me and let’s spend our lives making each other happy with smiles and love. That’s all we will need because in the distant future, all I can see is you. See you on our Valentine’s date.</p>
+    <p style="margin-bottom:0"><strong>From your husband, Ali ❤️</strong></p>
+  </div>
+</div>
+
+<div id="tapPrompt">Tap anywhere to start the music 🎷💖</div>
+
+<audio id="bgMusic" loop>
+  <source src="careless_whisper.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Countdown
+const VALENTINES_DATE = "2026-02-14T00:00:00";
+const cd = document.getElementById('countdown');
+function tick(){
+  const now = Date.now();
+  const d = new Date(VALENTINES_DATE).getTime() - now;
+  if(d<=0){ cd.textContent="It’s Valentine’s Day 💕"; return; }
+  const days = Math.floor(d/(1000*60*60*24));
+  const hrs = Math.floor((d/(1000*60*60))%24);
+  const mins = Math.floor((d/(1000*60))%60);
+  cd.textContent = `${days}d ${hrs}h ${mins}m until Valentine’s Day`;
+}
+tick(); setInterval(tick,60000);
+
+// Yes button
+function sayYes(){
+  const letter = document.getElementById('letter');
+  letter.style.display='block';
+  setTimeout(()=>{letter.style.opacity=1;},100);
+  burstHearts();
+  burstPeonies();
+}
+
+// No button dodge
+const noBtn = document.getElementById('noBtn');
+noBtn.addEventListener('mouseenter', ()=>{
+  const card = document.querySelector('.card');
+  const cardRect = card.getBoundingClientRect();
+  const btnWidth = noBtn.offsetWidth;
+  const btnHeight = noBtn.offsetHeight;
+  const x = Math.random() * (cardRect.width - btnWidth);
+  const y = Math.random() * (cardRect.height - btnHeight);
+  noBtn.style.position='absolute';
+  noBtn.style.left = x+'px';
+  noBtn.style.top = y+'px';
+});
+
+// Hearts & Peonies
+function spawnHeart(){const h=document.createElement('div');h.className='heart';h.textContent='❤';h.style.left=Math.random()*100+'vw';h.style.animationDuration=(3+Math.random()*4)+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),7000);}
+function spawnPeony(){const p=document.createElement('div');p.className='petal';p.textContent='🌸';p.style.left=Math.random()*100+'vw';p.style.animationDuration=(4+Math.random()*4)+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),8000);}
+function burstHearts(){for(let i=0;i<30;i++) spawnHeart(); setInterval(spawnHeart,500);}
+function burstPeonies(){for(let i=0;i<30;i++) spawnPeony(); setInterval(spawnPeony,600);}
+
+// Music fade-in after first tap
+const music = document.getElementById('bgMusic');
+const tapPrompt = document.getElementById('tapPrompt');
+function startMusic(){
+  tapPrompt.style.display='none';
+  music.volume = 0;
+  music.play().catch(()=>{});
+  let vol = 0;
+  const fade = setInterval(()=>{
+    if(vol < 1){ vol += 0.02; music.volume = vol; }
+    else clearInterval(fade);
+  },100);
+}
+window.addEventListener('click', startMusic, {once:true});
+window.addEventListener('touchstart', startMusic, {once:true});
+</script>
+
+</body>
+</html>
